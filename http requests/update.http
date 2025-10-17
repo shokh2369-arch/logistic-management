@@ -1,0 +1,10 @@
+PUT http://localhost:8080/post/update/8
+  Content-Type: application/json
+  Authorization:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InNob2toQGdtYWlsLmNvbSIsImV4cCI6MTc1ODU2MTYyNSwidXNlcm5hbWUiOiJzaG9raDAwMDAifQ.LeVuHHOx9EkemeAw0X-VeH0df3C1ZczKWDURQm_VaDI
+  
+  {
+    "name": "Updated Post",
+    "vehicle": "Truck",
+    "from_location": "Tashkent",
+    "to_location": "Samarkand"
+  }

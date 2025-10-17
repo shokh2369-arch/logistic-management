@@ -1,0 +1,2 @@
+DELETE http://localhost:8080/post/delete/10
+Authorization:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InNob2toQGdtYWlsLmNvbSIsImV4cCI6MTc1ODU2Mjc4NSwidXNlcm5hbWUiOiJzaG9raDAwMDAifQ.gHPPAtujrE7-ClnL5slGtzzQKZP4ReKq2o_mwz5oh14

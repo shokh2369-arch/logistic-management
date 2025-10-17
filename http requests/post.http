@@ -1,0 +1,10 @@
+POST http://localhost:8080/post 
+  Content-Type: application/json
+  Authorization: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InNob2toMTFAZ21haWwuY29tIiwiZXhwIjoxNzU4NjMwNzYwLCJ1c2VybmFtZSI6InNob2toMDAwMDExIn0.uRmhvaqQt1VNW_86QTvy4jMce4-zxVzA8a8Lqrd0OkA
+
+  {
+    "name": "Alice",
+    "vehicle": "Truck",
+    "from_location": "Tashkent",
+    "to_location": "Samarkand"
+  }
