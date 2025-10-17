@@ -12,6 +12,17 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// @title Logistic Management API
+// @version 1.0
+// @description API for a logistic management system with user authentication and post management.
+// @host localhost:8080
+// @BasePath /
+// @schemes http
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Enter your JWT token like: Bearer <token>
+
 func CORSMiddleware() gin.HandlerFunc {
 	return gin.HandlerFunc(func(c *gin.Context) {
 		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
@@ -28,32 +39,32 @@ func CORSMiddleware() gin.HandlerFunc {
 	})
 }
 
-func main() {
-	db.Initdb()
-	r := gin.Default()
-	authenticatorUsed := r.Group("/")
-	authenticatorUsed.Use(middlewares.Authenticate)
-	authenticatorUsed.POST("/post", post)
-	authenticatorUsed.PUT("/post/update/:id", updatePost)
-	authenticatorUsed.DELETE("post/delete/:id", deletePost)
-	r.GET("/manage", manage)
-	r.GET("/getposts", getPosts)
-	r.GET("/post/:id", getById)
-	r.GET("/filter", filter)
-	r.POST("/signup", signup)
-	r.POST("/login", login)
-	r.Run(":8080")
-}
+// @BasePath /
 
+// @Summary Hello world test
+// @Description Simple manage endpoint for health check
+// @Tags Management
+// @Produce json
+// @Success 200 {object} map[string]string
+// @Router /manage [get]
 func manage(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "hello world"})
 }
 
+// @Summary Create a new post
+// @Description Create a post (authenticated)
+// @Tags Posts
+// @Accept json
+// @Produce json
+// @Param post body customer.Customer true "Post data"
+// @Security BearerAuth
+// @Success 201 {object} map[string]interface{}
+// @Failure 400 {object} map[string]string
+// @Failure 401 {object} map[string]string
+// @Router /post [post]
 func post(c *gin.Context) {
-
 	var post customer.Customer
 	err := c.ShouldBindJSON(&post)
-
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Could not create post"})
 		return
@@ -67,12 +78,26 @@ func post(c *gin.Context) {
 	}
 	c.JSON(http.StatusCreated, gin.H{"message": "Post uploaded successfully", "post": post})
 }
-func getPosts(c *gin.Context) {
 
+// @Summary Get all posts
+// @Description Retrieve all posts
+// @Tags Posts
+// @Produce json
+// @Success 200 {object} map[string]interface{}
+// @Router /getposts [get]
+func getPosts(c *gin.Context) {
 	posts := customer.GetAllPosts()
 	c.JSON(http.StatusOK, gin.H{"message": "Posts found", "posts": posts})
 }
 
+// @Summary Get post by ID
+// @Description Retrieve a post by its ID
+// @Tags Posts
+// @Produce json
+// @Param id path int true "Post ID"
+// @Success 200 {object} customer.Customer
+// @Failure 400 {object} map[string]string
+// @Router /post/{id} [get]
 func getById(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -85,9 +110,20 @@ func getById(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, post)
-
 }
 
+// @Summary Update post
+// @Description Update a post (authenticated, owner only)
+// @Tags Posts
+// @Accept json
+// @Produce json
+// @Param id path int true "Post ID"
+// @Param post body customer.Customer true "Post data"
+// @Security BearerAuth
+// @Success 200 {object} map[string]string
+// @Failure 400 {object} map[string]string
+// @Failure 401 {object} map[string]string
+// @Router /post/update/{id} [put]
 func updatePost(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -113,7 +149,6 @@ func updatePost(c *gin.Context) {
 	}
 
 	post.ID = id
-
 	err = post.Update()
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not update post"})
@@ -123,6 +158,16 @@ func updatePost(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Post updated successfully"})
 }
 
+// @Summary Delete post
+// @Description Delete a post (authenticated, owner only)
+// @Tags Posts
+// @Produce json
+// @Param id path int true "Post ID"
+// @Security BearerAuth
+// @Success 200 {object} map[string]string
+// @Failure 400 {object} map[string]string
+// @Failure 401 {object} map[string]string
+// @Router /post/delete/{id} [delete]
 func deletePost(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -149,6 +194,16 @@ func deletePost(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Post deleted successfully"})
 }
+
+// @Summary Filter posts
+// @Description Filter posts by vehicle and/or location
+// @Tags Posts
+// @Produce json
+// @Param vehicle query string false "Vehicle type"
+// @Param location query string false "Location"
+// @Success 200 {array} customer.Customer
+// @Failure 400 {object} map[string]string
+// @Router /filter [get]
 func filter(c *gin.Context) {
 	vehicle := c.Query("vehicle")
 	location := c.Query("location")
@@ -172,6 +227,15 @@ func filter(c *gin.Context) {
 	c.JSON(http.StatusOK, posts)
 }
 
+// @Summary Sign up
+// @Description Create a new user account
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param signup body user.Signup true "Signup data"
+// @Success 201 {object} map[string]string
+// @Failure 400 {object} map[string]string
+// @Router /signup [post]
 func signup(c *gin.Context) {
 	var s user.Signup
 	err := c.ShouldBindJSON(&s)
@@ -187,8 +251,16 @@ func signup(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"message": "Signed up successfully"})
 }
 
+// @Summary Login
+// @Description Login with username or email and password
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param login body user.LoginRequest true "Login credentials"
+// @Success 200 {object} map[string]interface{}
+// @Failure 400 {object} map[string]string
+// @Router /login [post]
 func login(c *gin.Context) {
-
 	var r user.LoginRequest
 	err := c.ShouldBindJSON(&r)
 	if err != nil {
@@ -211,4 +283,25 @@ func login(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Could not generate token"})
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Logged in successfully", "token": token})
+}
+
+func main() {
+	db.Initdb()
+	r := gin.Default()
+	r.Use(CORSMiddleware())
+
+	authenticated := r.Group("/")
+	authenticated.Use(middlewares.Authenticate)
+	authenticated.POST("/post", post)
+	authenticated.PUT("/post/update/:id", updatePost)
+	authenticated.DELETE("/post/delete/:id", deletePost)
+
+	r.GET("/manage", manage)
+	r.GET("/getposts", getPosts)
+	r.GET("/post/:id", getById)
+	r.GET("/filter", filter)
+	r.POST("/signup", signup)
+	r.POST("/login", login)
+
+	r.Run(":8080")
 }
